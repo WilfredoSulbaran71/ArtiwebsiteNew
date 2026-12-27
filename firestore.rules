@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Security rules for leads
+    match /leads/{leadId} {
+      // Anyone can create leads, and the admin dashboard can read, update, or delete them
+      allow read, write: if true;
+    }
+    
+    // Connection verification path
+    match /test/connection {
+      allow read, write: if true;
+    }
+  }
+}
