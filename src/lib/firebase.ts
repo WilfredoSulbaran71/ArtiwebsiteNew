@@ -14,8 +14,8 @@ const firebaseConfig = {
 // Initialize app lazily to prevent load errors
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Use the default Firestore database of artiweb-base
-export const db = getFirestore(app);
+// Use the Firestore database "default" of artiweb-base (sin paréntesis)
+export const db = getFirestore(app, "default");
 export const auth = getAuth(app);
 
 // Test server connection to Firestore

@@ -3,7 +3,7 @@
   "appId": "1:399476946921:web:75c54ef5262293e97efd78",
   "apiKey": "AIzaSyCtO2b01X1u4ipONIhL5UJmQLvsz5fq6ok",
   "authDomain": "artiweb-base.firebaseapp.com",
-  "firestoreDatabaseId": "(default)",
+  "firestoreDatabaseId": "default",
   "storageBucket": "artiweb-base.firebasestorage.app",
   "messagingSenderId": "399476946921",
   "measurementId": ""
