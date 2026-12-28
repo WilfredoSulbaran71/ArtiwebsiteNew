@@ -265,7 +265,7 @@ export default function ContactForm() {
               <h4 className="font-mono text-xs uppercase tracking-[0.08em] text-[#7FB3B8] mb-3.5">Lanzamientos</h4>
               <ul className="space-y-2 text-sm text-[#A9C2C6]">
                 <li><a href="https://secret-keeper-336541522630.europe-west1.run.app/" target="_blank" rel="noreferrer" className="hover:text-[#F7F9FA] transition-colors">Secret Keeper</a></li>
-                <li><a href="https://ais-pre-zwdthn4j4tyzwjiwpwu6cc-371536075499.europe-west3.run.app/#/profesionalink" target="_blank" rel="noreferrer" className="hover:text-[#F7F9FA] transition-colors">Profesionalink</a></li>
+                <li><a href="https://profesionalink.pro" target="_blank" rel="noreferrer" className="hover:text-[#F7F9FA] transition-colors">Profesionalink</a></li>
                 <li><a href="https://control-y-reserva-de-spinning-118095867253.europe-west2.run.app/" target="_blank" rel="noreferrer" className="hover:text-[#F7F9FA] transition-colors">Velospin Central</a></li>
               </ul>
             </div>

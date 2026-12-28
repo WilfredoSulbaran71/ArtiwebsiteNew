@@ -41,8 +41,8 @@ export default function AdminDashboard({ isOpen, onClose }: AdminDashboardProps)
     const q = query(collection(db, 'leads'), orderBy('date', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data: Lead[] = [];
-      snapshot.forEach((doc) => {
-        data.push({ id: doc.id, ...doc.data() } as Lead);
+      snapshot.forEach((docSnap) => {
+        data.push({ ...docSnap.data(), id: docSnap.id } as Lead);
       });
       setLeads(data);
     }, (error) => {
@@ -83,12 +83,17 @@ export default function AdminDashboard({ isOpen, onClose }: AdminDashboardProps)
 
   // Delete lead
   const handleDeleteLead = async (leadId: string) => {
+    if (!leadId) {
+      alert('No se encontró el identificador del prospecto.');
+      return;
+    }
     if (!confirm('¿Estás seguro de que deseas eliminar este prospecto permanentemente de tu base de datos?')) return;
     try {
       await deleteDoc(doc(db, 'leads', leadId));
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error deleting document: ", error);
-      alert('Error al eliminar el prospecto.');
+      const detail = error?.code || error?.message || 'Error desconocido';
+      alert(`Error al eliminar el prospecto (${detail}).`);
     }
   };
 

@@ -30,7 +30,7 @@ export default function Services({ onOpenBrief }: ServicesProps) {
       title: 'Profesionalink',
       desc: 'Tu tarjeta de presentación digital interactiva premium. Centraliza tus redes, métodos de cobro, portafolio y contactos en un dominio rápido y visualmente memorable.',
       bullets: ['Link-in-bio ultra adaptable', 'Métricas de clics en tiempo real', 'Landing de contacto directa'],
-      url: 'https://ais-pre-zwdthn4j4tyzwjiwpwu6cc-371536075499.europe-west3.run.app/#/profesionalink',
+      url: 'https://profesionalink.pro',
     },
     {
       badge: 'Centros Fitness & Spinning',

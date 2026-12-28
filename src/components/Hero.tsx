@@ -154,9 +154,7 @@ export default function Hero({ onOpenBrief }: HeroProps) {
                 </button>
 
                 <a
-                  href="https://ariwebsite-portfolio-118095867253.europe-west2.run.app/"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="#saas"
                   className="w-full p-3.5 rounded-2xl bg-[#0A0F14]/75 border border-[#7FB3B8]/16 hover:border-[#7FB3B8] hover:bg-[#0F3D3E]/65 flex items-center gap-3.5 text-left transition-all duration-150 group"
                 >
                   <span className="w-9 h-9 rounded-xl bg-[#2E6F73]/35 text-[#7FB3B8] flex items-center justify-center shrink-0">
@@ -166,7 +164,7 @@ export default function Hero({ onOpenBrief }: HeroProps) {
                     <span className="block font-display text-[15px] font-semibold text-[#F7F9FA]">SaaS Solutions</span>
                     <span className="block font-mono text-[11px] text-[#A9C2C6] mt-0.5">Secret Keeper, Profesionalink, Velospin</span>
                   </span>
-                  <ArrowUpRight size={16} className="text-[#7FB3B8] shrink-0" />
+                  <ChevronRight size={16} className="text-[#7FB3B8] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </a>
 
                 <a
