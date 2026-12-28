@@ -3,19 +3,19 @@ import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyC9f5B9qN0NgqeVJHyQ_H6hFMv644CVCps",
-  authDomain: "spiritual-idea-r8gvj.firebaseapp.com",
-  projectId: "spiritual-idea-r8gvj",
-  storageBucket: "spiritual-idea-r8gvj.firebasestorage.app",
-  messagingSenderId: "118095867253",
-  appId: "1:118095867253:web:a0ac190b23ed14f644b73c"
+  apiKey: "AIzaSyCtO2b01X1u4ipONIhL5UJmQLvsz5fq6ok",
+  authDomain: "artiweb-base.firebaseapp.com",
+  projectId: "artiweb-base",
+  storageBucket: "artiweb-base.firebasestorage.app",
+  messagingSenderId: "399476946921",
+  appId: "1:399476946921:web:75c54ef5262293e97efd78"
 };
 
 // Initialize app lazily to prevent load errors
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Get services with explicit database ID
-export const db = getFirestore(app, "ai-studio-f545a6a0-120b-4eb1-af2c-da67c61c00a9");
+// Use the default Firestore database of artiweb-base
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 
 // Test server connection to Firestore
