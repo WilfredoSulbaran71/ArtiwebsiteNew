@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { db } from '../lib/firebase';
+import { db, auth } from '../lib/firebase';
 import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, getIdTokenResult, User } from 'firebase/auth';
 import { Lead, LeadStatus } from '../types';
 import { Eye, EyeOff, Search, FileText, CheckCircle2, RefreshCw, Trash2, Edit3, MessageCircle, Calendar, ShieldCheck, DoorOpen, LayoutGrid, AlertCircle } from 'lucide-react';
 
@@ -12,8 +13,12 @@ interface AdminDashboardProps {
 
 export default function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [passcode, setPasscode] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
   
   const [leads, setLeads] = useState<Lead[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,15 +28,98 @@ export default function AdminDashboard({ isOpen, onClose }: AdminDashboardProps)
   const [editingLeadId, setEditingLeadId] = useState<string | null>(null);
   const [tempNotes, setTempNotes] = useState('');
 
-  // Passcode login validation
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (passcode === 'Arti@2026') {
-      setIsAuthenticated(true);
+  // A Firebase session is authorized only when its ID token contains the admin custom claim.
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+      setIsCheckingSession(true);
       setErrorMsg('');
-    } else {
-      setErrorMsg('⚠️ Código de acceso incorrecto. Intenta de nuevo.');
+      if (!user) {
+        setIsAuthenticated(false);
+        setIsCheckingSession(false);
+        return;
+      }
+      try {
+        const token = await getIdTokenResult(user, true);
+        if (token.claims.admin === true) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+          await signOut(auth);
+          setErrorMsg('Esta cuenta no tiene autorización administrativa.');
+        }
+      } catch {
+        setIsAuthenticated(false);
+        setErrorMsg('No fue posible verificar los permisos de esta cuenta.');
+        await signOut(auth).catch(() => undefined);
+      } finally {
+        setIsCheckingSession(false);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setAuthMessage('');
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !password) {
+      setErrorMsg('Introduce el correo y la contraseña.');
+      return;
     }
+    setIsSubmitting(true);
+    try {
+      const credential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+      const token = await getIdTokenResult(credential.user, true);
+      if (token.claims.admin !== true) {
+        await signOut(auth);
+        setIsAuthenticated(false);
+        setErrorMsg('La cuenta existe, pero no tiene permisos de administrador.');
+        return;
+      }
+      setIsAuthenticated(true);
+      setPassword('');
+    } catch (error: any) {
+      const code = error?.code as string | undefined;
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        setErrorMsg('Correo o contraseña incorrectos.');
+      } else if (code === 'auth/too-many-requests') {
+        setErrorMsg('Demasiados intentos. Espera antes de volver a intentarlo.');
+      } else if (code === 'auth/network-request-failed') {
+        setErrorMsg('No se pudo conectar con Firebase. Comprueba tu conexión.');
+      } else {
+        setErrorMsg('No fue posible iniciar sesión. Verifica los datos e inténtalo nuevamente.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setErrorMsg('Escribe tu correo para recibir el enlace de recuperación.');
+      return;
+    }
+    setErrorMsg('');
+    setAuthMessage('');
+    setIsSubmitting(true);
+    try {
+      await sendPasswordResetEmail(auth, normalizedEmail);
+      setAuthMessage('Si el correo está registrado, recibirás instrucciones de recuperación.');
+    } catch (error: any) {
+      if (error?.code === 'auth/invalid-email') setErrorMsg('El formato del correo no es válido.');
+      else setAuthMessage('Si el correo está registrado, recibirás instrucciones de recuperación.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    setIsAuthenticated(false);
+    setLeads([]);
+    setPassword('');
   };
 
   // Sync leads real-time from Firestore when authenticated
@@ -163,63 +251,56 @@ export default function AdminDashboard({ isOpen, onClose }: AdminDashboardProps)
                 <p className="text-[10px] text-neutral-400 font-mono mt-0.5">Base de datos de Wilfredo Sulbarán</p>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-1.5 text-neutral-400 hover:text-white hover:bg-brand-card-light rounded-full transition-colors font-sans text-xs"
-              id="close-admin-btn"
-            >
-              ⨉
-            </button>
+            <div className="flex items-center gap-2">
+              {isAuthenticated && (
+                <button type="button" onClick={handleLogout} className="px-3 py-1.5 text-[10px] text-neutral-300 hover:text-white border border-brand-border rounded-lg">
+                  Cerrar sesión
+                </button>
+              )}
+              <button
+                onClick={onClose}
+                className="p-1.5 text-neutral-400 hover:text-white hover:bg-brand-card-light rounded-full transition-colors font-sans text-xs"
+                id="close-admin-btn"
+              >
+                ⨉
+              </button>
+            </div>
           </div>
 
           {!isAuthenticated ? (
             /* LOGIN SCREEN */
             <div className="flex-1 flex flex-col items-center justify-center p-8 bg-gradient-to-b from-brand-bg to-brand-card">
-              <motion.form
-                initial={{ y: 15, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                onSubmit={handleLoginSubmit}
-                className="w-full max-w-md p-8 bg-brand-card rounded-2xl border border-brand-border shadow-xl text-center space-y-6"
-                id="admin-login-form"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-brand-bg border border-brand-border mx-auto flex items-center justify-center text-acc-teal-bright shadow-inner text-xl">
-                  🔒
-                </div>
-                <div>
-                  <h4 className="font-display font-black text-xl text-white">Acceso Operativo Seguro</h4>
-                  <p className="text-xs text-neutral-400 mt-1 max-w-xs mx-auto">
-                    Panel privado de leads y briefs para Artiwebsite. Ingrese su código de acceso.
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-1.5 text-left">
-                  <label className="text-[10px] font-bold text-neutral-400 tracking-wider uppercase">Código de Acceso (Passcode)</label>
-                  <input
-                    type="password"
-                    value={passcode}
-                    onChange={e => setPasscode(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full bg-brand-bg border border-brand-border focus:border-acc-teal-bright focus:ring-1 focus:ring-acc-teal-bright rounded-xl py-3 px-4 text-center text-white text-lg tracking-widest outline-none transition-colors font-mono"
-                    required
-                    autoFocus
-                  />
-                </div>
-
-                {errorMsg && (
-                  <div className="text-xs text-acc-gold font-semibold bg-acc-gold/10 border border-acc-gold/20 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5">
-                    <AlertCircle size={14} />
-                    {errorMsg}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-acc-teal-bright to-acc-blue text-neutral-950 font-display font-black rounded-xl text-sm transition-transform hover:scale-[1.01] active:scale-95 shadow-lg shadow-acc-teal-bright/10"
-                  id="submit-login-btn"
+              {isCheckingSession ? (
+                <div className="text-sm text-neutral-300" role="status">Verificando sesión administrativa…</div>
+              ) : (
+                <motion.form
+                  initial={{ y: 15, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  onSubmit={handleLoginSubmit}
+                  className="w-full max-w-md p-8 bg-brand-card rounded-2xl border border-brand-border shadow-xl text-center space-y-5"
+                  id="admin-login-form"
                 >
-                  Confirmar Autenticación
-                </button>
-              </motion.form>
+                  <div className="w-12 h-12 rounded-2xl bg-brand-bg border border-brand-border mx-auto flex items-center justify-center text-acc-teal-bright shadow-inner text-xl">🔒</div>
+                  <div>
+                    <h4 className="font-display font-black text-xl text-white">Acceso Operativo Seguro</h4>
+                    <p className="text-xs text-neutral-400 mt-1 max-w-xs mx-auto">Panel privado de Artiwebsite. Acceso exclusivo mediante Firebase Authentication.</p>
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-left">
+                    <label htmlFor="admin-email" className="text-[10px] font-bold text-neutral-400 tracking-wider uppercase">Correo administrador</label>
+                    <input id="admin-email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Correo de administrador" maxLength={254} className="w-full bg-brand-bg border border-brand-border focus:border-acc-teal-bright focus:ring-1 focus:ring-acc-teal-bright rounded-xl py-3 px-4 text-white text-sm outline-none transition-colors" required autoFocus disabled={isSubmitting} />
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-left">
+                    <label htmlFor="admin-password" className="text-[10px] font-bold text-neutral-400 tracking-wider uppercase">Contraseña</label>
+                    <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Contraseña de Firebase" minLength={6} maxLength={128} className="w-full bg-brand-bg border border-brand-border focus:border-acc-teal-bright focus:ring-1 focus:ring-acc-teal-bright rounded-xl py-3 px-4 text-white text-sm outline-none transition-colors" required disabled={isSubmitting} />
+                  </div>
+                  {errorMsg && <div className="text-xs text-acc-gold font-semibold bg-acc-gold/10 border border-acc-gold/20 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5" role="alert"><AlertCircle size={14} />{errorMsg}</div>}
+                  {authMessage && <div className="text-xs text-acc-teal-bright font-semibold bg-acc-teal-bright/10 border border-acc-teal-bright/20 py-2 px-3 rounded-lg" role="status">{authMessage}</div>}
+                  <button type="submit" disabled={isSubmitting} className="w-full py-3 bg-gradient-to-r from-acc-teal-bright to-acc-blue text-neutral-950 font-display font-black rounded-xl text-sm transition-transform hover:scale-[1.01] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-acc-teal-bright/10" id="submit-login-btn">
+                    {isSubmitting ? 'Verificando…' : 'Iniciar sesión'}
+                  </button>
+                  <button type="button" onClick={handlePasswordReset} disabled={isSubmitting} className="w-full text-xs text-neutral-400 hover:text-acc-teal-bright underline underline-offset-4 disabled:opacity-60">Recuperar contraseña</button>
+                </motion.form>
+              )}
             </div>
           ) : (
             /* MAIN DASHBOARD SCREEN */
