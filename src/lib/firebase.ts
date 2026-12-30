@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -14,20 +14,6 @@ const firebaseConfig = {
 // Initialize app lazily to prevent load errors
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Use the Firestore database "default" of artiweb-base (sin paréntesis)
+// Use the Firestore database "default" of artiweb-base.
 export const db = getFirestore(app, "default");
 export const auth = getAuth(app);
-
-// Test server connection to Firestore
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-    console.log("Firebase Firestore connected successfully.");
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn("Please check your Firebase configuration or network. Firestore client is offline.");
-    }
-  }
-}
-
-testConnection();

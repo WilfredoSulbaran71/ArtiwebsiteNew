@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Logo from './Logo';
 import { Menu, X, Database, MessageCircle } from 'lucide-react';
-import { db } from '../lib/firebase';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
 
 interface HeaderProps {
   onOpenAdmin: () => void;
@@ -11,21 +9,6 @@ interface HeaderProps {
 
 export default function Header({ onOpenAdmin }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [newLeadsCount, setNewLeadsCount] = useState(0);
-
-  useEffect(() => {
-    const q = query(collection(db, 'leads'), where('status', '==', 'Nuevo'));
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setNewLeadsCount(snapshot.size);
-      },
-      () => {
-        setNewLeadsCount(0);
-      }
-    );
-    return () => unsubscribe();
-  }, []);
 
   const navLinks = [
     { name: 'Servicios', href: '#servicios' },
@@ -34,12 +17,6 @@ export default function Header({ onOpenAdmin }: HeaderProps) {
     { name: 'Nosotros', href: '#sobre' },
     { name: 'Preguntas', href: '#faq' },
   ];
-
-  const badgeLabel = newLeadsCount > 9 ? '9+' : String(newLeadsCount);
-  const adminTitle =
-    newLeadsCount > 0
-      ? `Panel de Leads — ${newLeadsCount} nuevo${newLeadsCount === 1 ? '' : 's'}`
-      : 'Panel de Leads (Privado)';
 
   return (
     <nav className="sticky top-0 left-0 right-0 z-40 bg-[#0A0F14]/88 backdrop-blur-xl border-b border-[#7FB3B8]/18">
@@ -74,17 +51,11 @@ export default function Header({ onOpenAdmin }: HeaderProps) {
             type="button"
             onClick={onOpenAdmin}
             className="relative p-2.5 text-[#A9C2C6] hover:text-[#F7F9FA] bg-[#0F3D3E]/45 hover:bg-[#0F3D3E]/80 border border-[#7FB3B8]/25 rounded-full transition-colors duration-150 cursor-pointer"
-            title={adminTitle}
-            aria-label={adminTitle}
+            title="Panel de Leads (Privado)"
+            aria-label="Panel de Leads (Privado)"
             id="admin-dashboard-trigger"
           >
             <Database size={15} />
-            {newLeadsCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#C6601F] text-white font-mono text-[10px] font-bold leading-none ring-2 ring-[#0A0F14] aw-tabular">
-                <span className="absolute inset-0 rounded-full bg-[#C6601F] opacity-60 animate-ping motion-reduce:hidden" aria-hidden="true" />
-                <span className="relative">{badgeLabel}</span>
-              </span>
-            )}
           </button>
 
           <a
@@ -114,9 +85,6 @@ export default function Header({ onOpenAdmin }: HeaderProps) {
           id="mobile-menu-toggle"
         >
           {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          {!isMobileMenuOpen && newLeadsCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#C6601F] ring-2 ring-[#0A0F14]" aria-hidden="true" />
-          )}
         </button>
       </div>
 
@@ -148,11 +116,6 @@ export default function Header({ onOpenAdmin }: HeaderProps) {
             >
               <Database size={14} />
               <span>Panel de Leads (Privado)</span>
-              {newLeadsCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#C6601F] text-white font-mono text-[10px] font-bold leading-none aw-tabular">
-                  {badgeLabel}
-                </span>
-              )}
             </button>
             <a
               href="#contacto"

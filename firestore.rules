@@ -2,16 +2,78 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Security rules for leads
-    match /leads/{leadId} {
-      // Anyone can create leads, and the admin dashboard can read, update, or delete them
-      allow read, write: if true;
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.admin == true;
     }
-    
-    // Connection verification path
-    match /test/connection {
-      allow read, write: if true;
+
+    function validLeadCreate() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'nombre',
+          'apellido',
+          'email',
+          'telefono',
+          'servicio',
+          'mensaje',
+          'status',
+          'type',
+          'date'
+        ])
+        && data.keys().hasOnly([
+          'nombre',
+          'apellido',
+          'email',
+          'telefono',
+          'servicio',
+          'mensaje',
+          'status',
+          'type',
+          'date',
+          'presupuesto',
+          'plazo',
+          'referencias',
+          'procesosAutomate'
+        ])
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.nombre.size() <= 100
+        && data.apellido is string
+        && data.apellido.size() <= 100
+        && data.email is string
+        && data.email.size() > 3
+        && data.email.size() <= 254
+        && data.email.matches('^[^@]+@[^@]+\\.[^@]+$')
+        && data.telefono is string
+        && data.telefono.size() <= 40
+        && data.servicio is string
+        && data.servicio.size() > 0
+        && data.servicio.size() <= 120
+        && data.mensaje is string
+        && data.mensaje.size() > 0
+        && data.mensaje.size() <= 5000
+        && data.status == 'Nuevo'
+        && data.type in ['contacto', 'web_brief', 'auto_brief']
+        && data.date == request.time
+        && (!data.keys().hasAny(['presupuesto'])
+          || (data.presupuesto is string && data.presupuesto.size() <= 120))
+        && (!data.keys().hasAny(['plazo'])
+          || (data.plazo is string && data.plazo.size() <= 120))
+        && (!data.keys().hasAny(['referencias'])
+          || (data.referencias is string && data.referencias.size() <= 1500))
+        && (!data.keys().hasAny(['procesosAutomate'])
+          || (data.procesosAutomate is string && data.procesosAutomate.size() <= 3000));
+    }
+
+    match /leads/{leadId} {
+      allow create: if (request.auth == null || isAdmin())
+        && validLeadCreate();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Deny every collection and document not explicitly authorized above.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
