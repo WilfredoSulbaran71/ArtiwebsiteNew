@@ -1,101 +1,78 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  /* Paleta oficial Artiwebsite */
-  --color-sh-grey-1: #2E6F73;
-  --color-sh-grey-2: #7FB3B8;
-  --color-sh-grey-3: #A9C2C6;
-  --color-sh-grey-4: #EADCC8;
-  --color-sh-grey-5: #F5EFE6;
-
-  --color-acc-blue: #7FB3B8;
-  --color-acc-teal-deep: #2E6F73;
-  --color-acc-teal-bright: #7FB3B8;
-  --color-acc-gold: #C6601F;
-
-  --color-brand-bg: #0A0F14;
-  --color-brand-card: #0F3D3E;
-  --color-brand-card-light: #164C4E;
-  --color-brand-border: rgba(127, 179, 184, 0.22);
-
-  --color-neutral-50: #FAF6F0;
-  --color-neutral-100: #F5EFE6;
-  --color-neutral-200: #EADCC8;
-  --color-neutral-300: #A9C2C6;
-  --color-neutral-400: #8FAEB3;
-  --color-neutral-500: #6B8D92;
-  --color-neutral-600: #32484A;
-  --color-neutral-700: #183436;
-  --color-neutral-800: #0F3D3E;
-  --color-neutral-900: #092628;
-  --color-neutral-950: #0A0F14;
+  --font-display: "Manrope", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --color-brand-bg: #080d12;
+  --color-brand-card: #101a22;
+  --color-brand-border: rgba(106, 224, 220, .16);
+  --color-acc-teal-bright: #66e0dc;
+  --color-acc-teal-deep: #1c8f91;
+  --color-neutral-200: #e6f0f1;
 }
 
 :root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
+  --aw-bg: #080d12;
+  --aw-panel: rgba(16, 26, 34, .78);
+  --aw-line: rgba(126, 211, 210, .16);
+  --aw-cyan: #66e0dc;
+  --aw-muted: #9aadb5;
+  --aw-white: #f2f7f7;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-html, body {
-  background-color: #0A0F14;
-  color: #F7F9FA;
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--aw-bg); }
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(32, 139, 145, .13), transparent 34rem),
+    var(--aw-bg);
+  color: var(--aw-white);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-
-::selection {
-  background: rgba(127, 179, 184, 0.28);
-  color: #F7F9FA;
+::selection { background: rgba(102, 224, 220, .28); color: white; }
+:focus-visible { outline: 2px solid var(--aw-cyan); outline-offset: 3px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.aw-tabular { font-variant-numeric: tabular-nums; }
+.aw-container { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.aw-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  color: var(--aw-cyan); font: 500 11px/1.2 "DM Mono", monospace;
+  letter-spacing: .13em; text-transform: uppercase;
 }
-
-:focus-visible {
-  outline: 2px solid #7FB3B8;
-  outline-offset: 3px;
+.aw-eyebrow::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--aw-cyan); box-shadow: 0 0 16px rgba(102,224,220,.8);
 }
-
-.aw-tabular {
-  font-variant-numeric: tabular-nums;
+.aw-glass {
+  background: linear-gradient(145deg, rgba(20, 36, 45, .88), rgba(11, 19, 26, .76));
+  border: 1px solid var(--aw-line);
+  box-shadow: 0 24px 80px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter: blur(18px);
 }
-
-.aw-reveal {
-  opacity: 0;
-  transform: translateY(16px) scale(0.985);
-  transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+.aw-grid {
+  background-image: linear-gradient(rgba(111,194,194,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(111,194,194,.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
 }
-
-.aw-reveal.is-in {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.aw-reveal[data-delay="1"] { transition-delay: 50ms; }
-.aw-reveal[data-delay="2"] { transition-delay: 100ms; }
-.aw-reveal[data-delay="3"] { transition-delay: 150ms; }
-
-@layer utilities {
-  .animate-fadeIn {
-    animation: fadeIn 0.24s var(--ease-out) forwards;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
+.aw-reveal { opacity: 0; transform: translateY(18px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+.aw-reveal.is-in { opacity: 1; transform: translateY(0); }
+.aw-reveal[data-delay="1"] { transition-delay: 80ms; }
+.aw-reveal[data-delay="2"] { transition-delay: 150ms; }
+.aw-reveal[data-delay="3"] { transition-delay: 220ms; }
+@keyframes aw-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-9px) } }
+.aw-float { animation: aw-float 7s ease-in-out infinite; }
+@keyframes aw-pulse { 0%,100% { opacity: .5; transform: scale(.92) } 50% { opacity: 1; transform: scale(1.08) } }
+.aw-pulse { animation: aw-pulse 3.8s ease-in-out infinite; }
+@media (max-width: 640px) { .aw-container { width: min(100% - 36px, 1180px); } }
 @media (prefers-reduced-motion: reduce) {
-  .aw-reveal {
-    transform: none;
-    transition: opacity 200ms ease;
-  }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .aw-reveal { opacity: 1; transform: none; }
 }
