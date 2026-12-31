@@ -1,33 +1,29 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCtO2b01X1u4ipONIhL5UJmQLvsz5fq6ok",
-  authDomain: "artiweb-base.firebaseapp.com",
-  projectId: "artiweb-base",
-  storageBucket: "artiweb-base.firebasestorage.app",
-  messagingSenderId: "399476946921",
-  appId: "1:399476946921:web:75c54ef5262293e97efd78"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Initialize app lazily to prevent load errors
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-
-// Use the Firestore database "default" of artiweb-base (sin paréntesis)
-export const db = getFirestore(app, "default");
-export const auth = getAuth(app);
-
-// Test server connection to Firestore
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-    console.log("Firebase Firestore connected successfully.");
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn("Please check your Firebase configuration or network. Firestore client is offline.");
-    }
-  }
+const requiredConfig = Object.entries(firebaseConfig).filter(([, value]) => !value);
+if (requiredConfig.length > 0) {
+  throw new Error(
+    `Firebase configuration is incomplete. Missing: ${requiredConfig.map(([key]) => key).join(', ')}`,
+  );
 }
 
-testConnection();
+if (firebaseConfig.projectId !== 'artiwebsite-start') {
+  throw new Error('Invalid Firebase project. Artiwebsite V2 must use artiwebsite-start.');
+}
+
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+
+// Uses the default Firestore database ("default") in artiwebsite-start.
+export const db = getFirestore(app);
+export const auth = getAuth(app);
