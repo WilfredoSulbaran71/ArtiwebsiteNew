@@ -118,3 +118,119 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media(max-width:760px){.aw-hero__layout{grid-template-columns:1fr;gap:0;margin-top:35px}.aw-hero--scene .aw-hero__title{font-size:clamp(4.1rem,14vw,6.6rem)}.aw-hero__description{max-width:580px;margin-top:20px}.aw-hero--scene .aw-hero__visual{margin:0 -18px}.aw-aperture{min-height:480px}.aw-aperture__stage{inset:7% 3% 8%}.aw-hero__capabilities{margin-top:14px}}
 @media(max-width:520px){.aw-hero--scene .aw-hero__inner{padding-top:42px}.aw-hero__eyebrow{align-items:flex-start;font-size:7px;line-height:1.6;letter-spacing:.1em}.aw-hero__eyebrow-mark{flex:0 0 7px;margin-top:4px}.aw-hero__eyebrow-divider{display:none}.aw-hero__kicker{font-size:7px;gap:7px;margin-bottom:18px}.aw-hero--scene .aw-hero__title{font-size:clamp(3.55rem,15.2vw,5rem)}.aw-hero__description{font-size:14px;line-height:1.7}.aw-hero--scene .aw-hero__actions{gap:8px}.aw-hero__primary,.aw-hero__secondary{min-height:46px;padding-inline:13px;font-size:10px}.aw-aperture{min-height:360px}.aw-aperture__meta,.aw-aperture__foot{font-size:6px;letter-spacing:.08em}.aw-aperture__tag{gap:5px;padding:6px;font-size:5px}.aw-hero__capabilities{grid-template-columns:1fr}.aw-hero__capabilities>div{padding:12px 0}.aw-hero__capabilities>div+div{border-left:0;border-top:1px solid rgba(126,211,210,.13);padding-left:0}.aw-hero__bottom{align-items:flex-start;font-size:7px;line-height:1.6;letter-spacing:.08em}.aw-hero__bottom a{flex-shrink:0;font-size:7px}}
 @media(prefers-reduced-motion:reduce){.aw-aperture__stage{transform:none!important}}
+
+
+/* Hero refinement — editorial hierarchy and responsive actions */
+.aw-hero--scene .aw-hero__layout {
+  grid-template-columns: minmax(340px, .92fr) minmax(0, 1.08fr);
+  gap: clamp(18px, 2.8vw, 40px);
+}
+.aw-hero__copy { max-width: 610px; }
+.aw-hero__kicker { margin-bottom: 25px; letter-spacing: .14em; }
+.aw-hero--scene .aw-hero__title {
+  font-size: clamp(3.8rem, 7vw, 6.7rem);
+  line-height: .91;
+  letter-spacing: -.082em;
+}
+.aw-hero__description { max-width: 430px; line-height: 1.72; }
+.aw-hero--scene .aw-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.aw-hero--scene .aw-hero__primary,
+.aw-hero--scene .aw-hero__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(126,211,210,.28);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease;
+}
+.aw-hero--scene .aw-hero__primary {
+  color: #080d12;
+  background: #66e0dc;
+  border-color: #66e0dc;
+  box-shadow: 0 8px 26px rgba(49,190,185,.12);
+}
+.aw-hero--scene .aw-hero__primary:hover {
+  background: #a0f4ec;
+  border-color: #a0f4ec;
+  transform: translateY(-2px);
+}
+.aw-hero--scene .aw-hero__secondary {
+  color: #e5f1f0;
+  background: rgba(16,26,34,.5);
+}
+.aw-hero--scene .aw-hero__secondary:hover {
+  background: rgba(102,224,220,.09);
+  border-color: #66e0dc;
+  transform: translateY(-2px);
+}
+.aw-hero--scene .aw-hero__primary:focus-visible,
+.aw-hero--scene .aw-hero__secondary:focus-visible {
+  outline: 2px solid #66e0dc;
+  outline-offset: 4px;
+}
+.aw-hero--scene .aw-hero__assurance {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #9aadb5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.aw-aperture__tag {
+  background: rgba(8,13,18,.86);
+  border-color: rgba(102,224,220,.19);
+}
+.aw-hero__capabilities > div {
+  min-height: 82px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.aw-hero__capabilities b { letter-spacing: .09em; }
+.aw-hero__capabilities small { line-height: 1.6; }
+.aw-hero--scene .aw-hero__bottom {
+  min-height: 64px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+@media (max-width: 1100px) {
+  .aw-hero--scene .aw-hero__layout {
+    grid-template-columns: minmax(300px,.95fr) minmax(0,1.05fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .aw-hero--scene .aw-hero__layout {
+    grid-template-columns: minmax(0,1fr);
+    gap: 4px;
+  }
+  .aw-hero--scene .aw-hero__copy { max-width: 620px; }
+  .aw-hero--scene .aw-hero__visual { margin-inline: -12px; }
+  .aw-hero__capabilities { margin-top: 20px; }
+}
+@media (max-width: 520px) {
+  .aw-hero--scene .aw-hero__actions { gap: 9px; }
+  .aw-hero--scene .aw-hero__primary,
+  .aw-hero--scene .aw-hero__secondary {
+    min-height: 46px;
+    padding-inline: 13px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-hero--scene .aw-hero__primary,
+  .aw-hero--scene .aw-hero__secondary { transition: none; }
+  .aw-hero--scene .aw-hero__primary:hover,
+  .aw-hero--scene .aw-hero__secondary:hover { transform: none; }
+}
