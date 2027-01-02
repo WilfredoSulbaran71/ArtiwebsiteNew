@@ -234,3 +234,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .aw-hero--scene .aw-hero__primary:hover,
   .aw-hero--scene .aw-hero__secondary:hover { transform: none; }
 }
+
+/* Hero visual replacement: luminous digital sculpture, not decorative wireframe */
+.aw-hero--scene .aw-hero__title-line{white-space:nowrap}
+.aw-hero--scene .aw-hero__title{font-size:clamp(3.55rem,6.1vw,6.25rem);line-height:.98;letter-spacing:-.075em}
+.aw-aperture--image{position:relative;min-height:clamp(430px,43vw,570px);display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.aw-aperture--image:before{content:"";position:absolute;inset:8% 2% 10%;background:radial-gradient(ellipse at 50% 48%,rgba(28,143,145,.2),transparent 65%);filter:blur(16px);z-index:-1}
+.aw-aperture__image-glow{position:absolute;width:74%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(102,224,220,.2),rgba(28,143,145,.08) 42%,transparent 70%);filter:blur(28px)}
+.aw-aperture__image-art{position:relative;display:block;width:min(100%,700px);height:auto;max-height:570px;overflow:visible;filter:drop-shadow(0 26px 42px rgba(0,0,0,.4))}
+.aw-aperture__image-label{position:absolute;bottom:8%;left:10%;right:10%;display:flex;align-items:center;justify-content:center;gap:12px;color:#9aadb5;font:500 8px/1.4 "DM Mono",monospace;letter-spacing:.16em}
+.aw-aperture__image-label i{width:26px;height:1px;background:#66e0dc;opacity:.8}
+.aw-aperture__image-label span:last-child{color:#66e0dc}
+@media(max-width:760px){.aw-hero--scene .aw-hero__title{font-size:clamp(3.35rem,10vw,5.1rem)}.aw-aperture--image{min-height:clamp(320px,74vw,450px)}.aw-aperture__image-art{width:min(100%,540px)}}
+@media(max-width:520px){.aw-hero--scene .aw-hero__title{font-size:clamp(2.65rem,10.8vw,3.8rem)}.aw-aperture--image{min-height:310px}.aw-aperture__image-label{font-size:6px;letter-spacing:.1em;bottom:6%;gap:8px}}
